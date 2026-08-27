@@ -1,36 +1,40 @@
 # Bloc Signals Generator
 
-Extensión para VSCode que genera automáticamente los archivos base (Bloc, Event, State) para el paquete [`bloc_signals_flutter`](https://pub.dev/packages/bloc_signals_flutter) y ofrece Code Actions para envolver código con los widgets reactivos del paquete.
+> 🇪🇸 [Leer en español](README.es.md)
 
-## Características
+VSCode extension that automatically generates the base files (Bloc, Event, State) for the [`bloc_signals_flutter`](https://pub.dev/packages/bloc_signals_flutter) package and offers Code Actions to wrap code with the package's reactive widgets.
 
-- **Generación de archivos** con un solo comando:
-  - `<snake>_bloc.dart` — la clase `BlocSignal<Event, State>` con `initialState:` y `super(...)` listos.
-  - `<snake>_event.dart` — `sealed class` para los eventos.
-  - `<snake>_state.dart` — `sealed class` con un estado inicial (`<Name>Initial`) por defecto.
-- **Snippets nativos para Dart** que aparecen al escribir el prefijo o desde el menú de snippets:
+## Features
+
+- **File generation** with a single command:
+  - `<snake>_bloc.dart` — the `BlocSignal<Event, State>` class with `initialState:` and `super(...)` ready.
+  - `<snake>_event.dart` — `sealed class` for events.
+  - `<snake>_state.dart` — `sealed class` with a default initial state (`<Name>Initial`).
+- **Native Dart snippets** that appear when you type the prefix or from the snippets menu:
   - `bsbuilder` → `BlocSignalBuilder`
   - `bslistener` → `BlocSignalListener`
   - `bsconsumer` → `BlocSignalConsumer`
   - `bsselector` → `BlocSignalSelector`
   - `bsprovider` → `BlocSignalProvider`
   - `bsmultiprovider` → `MultiBlocSignalProvider`
-  - `bsread` / `bswatch` / `bsselect` → extensiones de `BuildContext`
-- **Code Actions con `Cmd+.` / `Ctrl+.`** (en instalaciones sin extensiones que remapeen el atajo) para envolver código seleccionado con los widgets reactivos.
-- Convierte automáticamente el nombre en PascalCase al nombre en `snake_case` para archivos y carpetas.
-- Estructura final dentro de la carpeta destino:
+  - `bsread` / `bswatch` / `bsselect` → `BuildContext` extensions
+- **Code Actions with `Cmd+.` / `Ctrl+.`** (in installations where the shortcut isn't remapped) to wrap selected code with reactive widgets.
+- **Automatic widget detection** when no text is selected: place the cursor anywhere inside a widget (even between letters of `Padding`) and the wrap will expand to cover the whole widget.
+- **Auto-adds `return` and `;`** when missing on the selected code.
+- Automatically converts PascalCase names to `snake_case` for files and folders.
+- Final structure inside the destination folder:
 
   ```
-  <carpeta-elegida>/bloc/
+  <chosen-folder>/bloc/
   ├── <snake>_bloc.dart
   ├── <snake>_event.dart
   └── <snake>_state.dart
   ```
 
-## Requisitos
+## Requirements
 
-- VSCode 1.85 o superior.
-- Un proyecto Flutter con la dependencia `bloc_signals` (y opcionalmente `bloc_signals_flutter`) declarada en `pubspec.yaml`:
+- VSCode 1.85 or higher.
+- A Flutter project with `bloc_signals` (and optionally `bloc_signals_flutter`) declared in `pubspec.yaml`:
 
   ```yaml
   dependencies:
@@ -40,44 +44,53 @@ Extensión para VSCode que genera automáticamente los archivos base (Bloc, Even
     bloc_signals_flutter: ^1.0.0
   ```
 
-## Uso
+## Usage
 
-### Generar un nuevo Bloc
+### Generate a new Bloc
 
-1. Abre una carpeta con tu proyecto Flutter en VSCode.
-2. Click derecho sobre cualquier carpeta del explorador → **Bloc Signals: Generate Bloc (Event/State/Bloc)**.  
-   También puedes invocarlo desde la paleta de comandos (`Cmd/Ctrl + Shift + P`).
-3. Escribe el nombre del Bloc en **PascalCase** (por ejemplo `Counter`, `UserProfile`).
-4. La extensión creará los tres archivos `.dart` listos para que añadas tus eventos y transiciones.
+1. Open a folder with your Flutter project in VSCode.
+2. Right-click on any folder in the explorer → **Bloc Signals: Generate Bloc (Event/State/Bloc)**.  
+   You can also invoke it from the command palette (`Cmd/Ctrl + Shift + P`).
+3. Type the Bloc name in **PascalCase** (e.g. `Counter`, `UserProfile`).
+4. The extension will create the three `.dart` files ready for you to add your events and transitions.
 
-### Envolver código con widgets (`Cmd+.` / `Ctrl+.`)
+### Wrap code with widgets (`Cmd+.` / `Ctrl+.`)
 
-Tienes dos formas de insertar los widgets de `bloc_signals_flutter`:
+You have two ways to insert `bloc_signals_flutter` widgets:
 
-**Opción A — Snippets** (recomendado, funciona siempre):
+**Option A — Snippets** (recommended, always works):
 
-1. Abre cualquier archivo `.dart`.
-2. Escribe el prefijo del snippet (`bsbuilder`, `bslistener`, `bsconsumer`, `bsselector`, etc.).
-3. Aparece un menú flotante con las opciones. Selecciona una con `Tab` o `Enter`.
-4. Tabula entre los placeholders `<B>` y `<S>` (y `<R>` para Selector) para rellenarlos.
-5. Si tenías texto seleccionado, queda dentro del callback (`$TM_SELECTED_TEXT`).
+1. Open any `.dart` file.
+2. Type the snippet prefix (`bsbuilder`, `bslistener`, `bsconsumer`, `bsselector`, etc.).
+3. A popup appears with the options. Select one with `Tab` or `Enter`.
+4. Tab through the `<B>` and `<S>` placeholders (and `<R>` for Selector) to fill them in.
+5. If you had text selected, it gets wrapped inside the callback (`$TM_SELECTED_TEXT`).
 
-También puedes abrir el menú de snippets manualmente con `Cmd+Shift+P` → **"Snippets: Insert Snippet"**, o desde `Cmd+.` si tu instalación lo tiene configurado así.
+You can also open the snippets menu manually with `Cmd+Shift+P` → **"Snippets: Insert Snippet"**, or from `Cmd+.` if your installation has it configured that way.
 
-**Opción B — Code Actions** (visible solo si `Cmd+.` no está remapeado):
+**Option B — Code Actions** (visible only if `Cmd+.` isn't remapped):
 
-1. **Sin selección**: coloca el cursor donde quieras insertar el widget.
-2. **Con selección**: selecciona el fragmento que quieras envolver.
-3. Pulsa `Cmd+.` (macOS) o `Ctrl+.` (Windows/Linux).
-4. Elige una de las cuatro opciones "Wrap with...".
+1. **Without selection**: place the cursor anywhere inside a widget — the wrap will automatically expand to cover the whole widget.
+2. **With selection**: select the fragment you want to wrap.
+3. Press `Cmd+.` (macOS) or `Ctrl+.` (Windows/Linux).
+4. Choose one of the four "Wrap with..." options.
 
-> **Nota**: extensiones como *Awesome Flutter Snippets* remapean `Cmd+.` para abrir su propio menú de snippets. En ese caso, usa la opción A.
+> **Note**: extensions like *Awesome Flutter Snippets* remap `Cmd+.` to open their own snippet menu. In that case, use option A.
 
-## Ejemplo de generación
+### Behavior of the wrap
 
-Entrada: `UserProfile`.
+The Code Action automatically:
 
-Archivos generados:
+- **Detects the enclosing widget** if no text is selected (works even when the cursor is between letters of `Padding`).
+- **Adds `return`** before the wrapped code if missing.
+- **Adds `;`** after the wrapped code if missing.
+- **Positions the cursor** at the `${1:B}` tabstop so you can immediately type the bloc type.
+
+## Generation example
+
+Input: `UserProfile`.
+
+Generated files:
 
 ```dart
 // bloc/user_profile_bloc.dart
@@ -94,42 +107,81 @@ class UserProfileBloc extends BlocSignal<UserProfileEvent, UserProfileState> {
 }
 ```
 
-## Ejemplo de Code Action
+## Code Action example
 
-Seleccionas:
-
-```dart
-Text('Hola mundo')
-```
-
-Pulsa `Cmd+.` → elige **Wrap with BlocSignalBuilder**. Resultado:
+You have:
 
 ```dart
-BlocSignalBuilder<UserProfileBloc, UserProfileState>(
-  builder: (context, state) {
-    Text('Hola mundo')
-  },
-)
+Widget build(BuildContext context) {
+  return Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+    child: Card(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            // ...
+          ),
+        ),
+      ),
+    ),
+  );
+}
 ```
 
-Después solo tienes que reemplazar `<UserProfileBloc, UserProfileState>` por los tipos reales (puedes usar la función de renombrado del IDE).
+Place the cursor anywhere inside `Padding(...)` (e.g. between `Padd` and `ing`) and press `Cmd+.` → choose **Wrap with BlocSignalBuilder**. Result:
 
-## Desarrollo
+```dart
+Widget build(BuildContext context) {
+  return BlocSignalBuilder<UserProfileBloc, UserProfileState>(
+    builder: (context, state) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        child: Card(
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                // ...
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+```
+
+The cursor lands on `<UserProfileBloc>`, ready for you to replace it with the real type (use Tab to jump between `<B>` and `<S>`).
+
+## Widgets supported by Code Actions
+
+| Code Action | Generics | Where the wrapped code goes |
+|---|---|---|
+| `Wrap with BlocSignalBuilder` | `<B, S>` | inside `builder:` |
+| `Wrap with BlocSignalListener` | `<B, S>` | inside `child:` (UI widget, no `return`) |
+| `Wrap with BlocSignalConsumer` | `<B, S>` | inside `builder:` |
+| `Wrap with BlocSignalSelector` | `<B, S, R>` | inside `builder:` |
+
+## Development
 
 ```bash
 npm install
-npm run compile   # compila una vez
-npm run watch     # recompila al guardar
+npm run compile   # compile once
+npm run watch     # recompile on save
 ```
 
-Pulsa `F5` en VSCode para lanzar el Extension Development Host y probar el comando.
+Press `F5` in VSCode to launch the Extension Development Host and test the extension.
 
-## Empaquetado
+## Packaging
 
 ```bash
 npx vsce package
 ```
 
-## Licencia
+## License
 
 MIT.
