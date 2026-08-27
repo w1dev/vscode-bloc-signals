@@ -19,6 +19,14 @@
     "dart",
     "state-management"
   ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/w1dev/vscode-bloc-signals"
+  },
+  "bugs": {
+    "url": "https://github.com/w1dev/vscode-bloc-signals/issues"
+  },
+  "homepage": "https://github.com/w1dev/vscode-bloc-signals#readme",
   "activationEvents": [
     "onLanguage:dart"
   ],
