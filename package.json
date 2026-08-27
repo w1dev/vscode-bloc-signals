@@ -5,6 +5,7 @@
   "version": "0.3.0",
   "publisher": "w1dev",
   "license": "MIT",
+  "icon": "images/icon.png",
   "engines": {
     "vscode": "^1.85.0"
   },
