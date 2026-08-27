@@ -20,6 +20,21 @@ function analyzeText(text: string): {
 
 const WIDGETS: WidgetTemplate[] = [
     {
+        title: 'Wrap with BlocSignalProvider',
+        snippetEmpty:
+            'BlocSignalProvider<${1:B}>(\n' +
+            '  create: (context) => ${2:B}(),\n' +
+            '  child: $0,\n' +
+            ')',
+        wrap: (text) =>
+            [
+                'BlocSignalProvider<${1:B}>(',
+                '  create: (context) => ${2:B}(),',
+                '  child: ' + escapeSnippet(text.trim().replace(/;$/, '')) + ',',
+                ')',
+            ].join('\n'),
+    },
+    {
         title: 'Wrap with BlocSignalBuilder',
         snippetEmpty:
             'BlocSignalBuilder<${1:B}, ${2:S}>(\n' +
@@ -124,14 +139,23 @@ export function registerBlocSignalsCodeActions(
             document: vscode.TextDocument,
             range: vscode.Range | vscode.Selection,
         ): vscode.CodeAction[] {
-            const effectiveRange = resolveWrapRange(document, range);
-            if (!effectiveRange) {
-                return [];
+            const actions: vscode.CodeAction[] = [];
+
+            const providerAction = buildMultiProviderAction(document, range);
+            if (providerAction) {
+                actions.push(providerAction);
             }
 
-            return WIDGETS.map((widget) =>
-                buildCodeAction(widget, document, effectiveRange),
-            );
+            const effectiveRange = resolveWrapRange(document, range);
+            if (effectiveRange) {
+                actions.push(
+                    ...WIDGETS.map((widget) =>
+                        buildCodeAction(widget, document, effectiveRange),
+                    ),
+                );
+            }
+
+            return actions;
         },
     };
 
@@ -173,10 +197,37 @@ function resolveWrapRange(
     return range;
 }
 
+interface Invocation {
+    /** Nombre del constructor, ej. `BlocSignalProvider`. */
+    name: string;
+    /** Genéricos tal cual, incluyendo `<>`, o cadena vacía. */
+    generics: string;
+    /** Offset del `(` de apertura. */
+    parenStart: number;
+    /** Offset justo después del `)` de cierre. */
+    end: number;
+    /** Offset del identificador. */
+    start: number;
+}
+
 function findEnclosingWidget(
     document: vscode.TextDocument,
     position: vscode.Position,
 ): vscode.Range | null {
+    const invocation = findEnclosingInvocation(document, position);
+    if (!invocation) {
+        return null;
+    }
+    return new vscode.Range(
+        document.positionAt(invocation.start),
+        document.positionAt(invocation.end),
+    );
+}
+
+function findEnclosingInvocation(
+    document: vscode.TextDocument,
+    position: vscode.Position,
+): Invocation | null {
     const text = document.getText();
     const offset = document.offsetAt(position);
 
@@ -206,7 +257,9 @@ function findEnclosingWidget(
     }
 
     // 4. Saltar genéricos `<...>` opcionales (con profundidad balanceada).
+    let generics = '';
     if (cursor < text.length && text[cursor] === '<') {
+        const genericsStart = cursor;
         let depth = 1;
         cursor += 1;
         while (cursor < text.length && depth > 0) {
@@ -218,6 +271,7 @@ function findEnclosingWidget(
             }
             cursor += 1;
         }
+        generics = text.slice(genericsStart, cursor);
         while (cursor < text.length && /\s/.test(text[cursor])) {
             cursor += 1;
         }
@@ -227,6 +281,7 @@ function findEnclosingWidget(
     if (cursor >= text.length || text[cursor] !== '(') {
         return null;
     }
+    const parenStart = cursor;
 
     // 6. Buscar el `)` matching.
     let parenDepth = 1;
@@ -296,10 +351,13 @@ function findEnclosingWidget(
         return null;
     }
 
-    return new vscode.Range(
-        document.positionAt(identStart),
-        document.positionAt(i),
-    );
+    return {
+        name: text.slice(identStart, identEnd),
+        generics,
+        parenStart,
+        start: identStart,
+        end: i,
+    };
 }
 
 
@@ -415,4 +473,145 @@ function walkBalanced(
 
         onChar(char);
     }
+}
+
+/**
+ * Si el cursor está sobre un `BlocSignalProvider(...)`, ofrece convertirlo en
+ * un `MultiBlocSignalProvider` extrayendo su `child` y dejando el provider
+ * original como primer elemento de la lista `providers`.
+ */
+function buildMultiProviderAction(
+    document: vscode.TextDocument,
+    range: vscode.Range | vscode.Selection,
+): vscode.CodeAction | null {
+    const invocation = findEnclosingInvocation(document, range.start);
+    if (!invocation || invocation.name !== 'BlocSignalProvider') {
+        return null;
+    }
+
+    const text = document.getText();
+    const args = splitTopLevelArgs(
+        text,
+        invocation.parenStart + 1,
+        invocation.end - 1,
+    );
+
+    const childIndex = args.findIndex((arg) => /^child\s*:/.test(arg));
+    const child =
+        childIndex >= 0
+            ? args[childIndex].replace(/^child\s*:\s*/, '')
+            : null;
+    const providerArgs = args.filter((_, index) => index !== childIndex);
+
+    const providerLiteral =
+        'BlocSignalProvider' +
+        invocation.generics +
+        '(' +
+        providerArgs.join(', ') +
+        ')';
+
+    const snippetSource = [
+        'MultiBlocSignalProvider(',
+        '  providers: [',
+        '    ' + escapeSnippet(providerLiteral) + ',',
+        '    ${1:// TODO: add more providers}',
+        '  ],',
+        '  child: ' +
+            (child ? escapeSnippet(child) : '${2:const SizedBox.shrink()}') +
+            ',',
+        ')',
+    ].join('\n');
+
+    const action = new vscode.CodeAction(
+        'Convert to MultiBlocSignalProvider',
+        vscode.CodeActionKind.RefactorRewrite,
+    );
+    const target = new vscode.Range(
+        document.positionAt(invocation.start),
+        document.positionAt(invocation.end),
+    );
+    const edit = new vscode.WorkspaceEdit();
+    edit.set(document.uri, [
+        new vscode.SnippetTextEdit(target, new vscode.SnippetString(snippetSource)),
+    ]);
+    action.edit = edit;
+
+    return action;
+}
+
+/** Divide los argumentos de una invocación por comas de nivel superior. */
+function splitTopLevelArgs(
+    text: string,
+    start: number,
+    end: number,
+): string[] {
+    const args: string[] = [];
+    let depth = 0;
+    let current = '';
+
+    walkBalancedIndexed(text, start, end, (char, isCode) => {
+        if (isCode) {
+            if (char === '(' || char === '[' || char === '{') {
+                depth += 1;
+            } else if (char === ')' || char === ']' || char === '}') {
+                depth -= 1;
+            } else if (char === ',' && depth === 0) {
+                args.push(current);
+                current = '';
+                return;
+            }
+        }
+        current += char;
+    });
+
+    args.push(current);
+    return args.map((arg) => arg.trim()).filter((arg) => arg.length > 0);
+}
+
+/**
+ * Igual que `walkBalanced`, pero conserva el texto de strings y comentarios
+ * para poder reconstruir los argumentos tal cual estaban escritos.
+ */
+function walkBalancedIndexed(
+    text: string,
+    start: number,
+    end: number,
+    onChar: (char: string, isCode: boolean) => void,
+): void {
+    let inString = false;
+    let stringQuote = '';
+
+    for (let i = start; i < end; i += 1) {
+        const char = text[i];
+
+        if (inString) {
+            onChar(char, false);
+            if (char === '\\' && i + 1 < end) {
+                i += 1;
+                onChar(text[i], false);
+                continue;
+            }
+            if (char === stringQuote) {
+                inString = false;
+            }
+            continue;
+        }
+
+        if (char === '"' || char === "'") {
+            inString = true;
+            stringQuote = char;
+            onChar(char, false);
+            continue;
+        }
+
+        onChar(char, true);
+    }
+}
+
+/** Escapa texto literal para que no se interprete como sintaxis de snippet. */
+function escapeSnippet(text: string): string {
+    return text
+        .replace(/\\/g, '\\\\')
+        .replace(/\$/g, '\\$')
+        .replace(/\}/g, '\\}');
 }
