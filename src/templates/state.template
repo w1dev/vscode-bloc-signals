@@ -1,0 +1,7 @@
+sealed class __NAME__State {
+  const __NAME__State();
+}
+
+final class __NAME__Initial extends __NAME__State {
+  const __NAME__Initial();
+}

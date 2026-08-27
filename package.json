@@ -1,0 +1,62 @@
+{
+  "name": "bloc-signals-generator",
+  "displayName": "Bloc Signals Generator",
+  "description": "A VS Code extension that generates Bloc (Event/State/Bloc) files for Flutter applications using the Bloc Signals pattern.",
+  "version": "0.1.0",
+  "publisher": "w1dev",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Snippets",
+    "Other"
+  ],
+  "keywords": [
+    "flutter",
+    "bloc",
+    "bloc_signals",
+    "dart",
+    "state-management"
+  ],
+  "activationEvents": [
+    "onLanguage:dart"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "blocSignalsGenerator.generateBloc",
+        "title": "Bloc Signals: Generate Bloc (Event/State/Bloc)",
+        "category": "Bloc Signals"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "blocSignalsGenerator.generateBloc",
+          "when": "explorerResourceIsFolder",
+          "group": "bloc"
+        }
+      ]
+    },
+    "snippets": [
+      {
+        "language": "dart",
+        "path": "./snippets/dart.json"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./ && npm run copy-templates",
+    "copy-templates": "node scripts/copy-templates.js",
+    "watch": "npm run copy-templates && concurrently -n tsc,copy -c blue,green \"tsc -watch -p ./\" \"node scripts/watch-templates.js\""
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/vscode": "^1.85.0",
+    "concurrently": "^8.2.2",
+    "typescript": "^5.3.0"
+  }
+}

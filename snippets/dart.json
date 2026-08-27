@@ -1,0 +1,88 @@
+{
+    "BlocSignalBuilder": {
+        "prefix": "bsbuilder",
+        "description": "BlocSignalBuilder — wrap a widget with reactive rebuilds",
+        "body": [
+            "BlocSignalBuilder<${1:B}, ${2:S}>(",
+            "  builder: (context, state) {",
+            "    ${TM_SELECTED_TEXT:$0}",
+            "  },",
+            ")"
+        ]
+    },
+    "BlocSignalListener": {
+        "prefix": "bslistener",
+        "description": "BlocSignalListener — side-effects without rebuilds",
+        "body": [
+            "BlocSignalListener<${1:B}, ${2:S}>(",
+            "  listener: (context, state) {",
+            "    ${TM_SELECTED_TEXT:$0}",
+            "  },",
+            "  child: const SizedBox.shrink(),",
+            ")"
+        ]
+    },
+    "BlocSignalConsumer": {
+        "prefix": "bsconsumer",
+        "description": "BlocSignalConsumer — combined builder + listener",
+        "body": [
+            "BlocSignalConsumer<${1:B}, ${2:S}>(",
+            "  listener: (context, state) {",
+            "    ${TM_SELECTED_TEXT:$0}",
+            "  },",
+            "  builder: (context, state) {",
+            "    // TODO: build UI",
+            "  },",
+            ")"
+        ]
+    },
+    "BlocSignalSelector": {
+        "prefix": "bsselector",
+        "description": "BlocSignalSelector — selective rebuild from derived state",
+        "body": [
+            "BlocSignalSelector<${1:B}, ${2:S}, ${3:R}>(",
+            "  selector: (state) => ${TM_SELECTED_TEXT:$0},",
+            "  builder: (context, value) {",
+            "    // TODO: build UI",
+            "  },",
+            ")"
+        ]
+    },
+    "BlocSignalProvider": {
+        "prefix": "bsprovider",
+        "description": "BlocSignalProvider — DI wrapper with auto-dispose",
+        "body": [
+            "BlocSignalProvider<${1:B}>(",
+            "  create: (context) => ${2:B}(),",
+            "  child: const SizedBox.shrink(),",
+            ")"
+        ]
+    },
+    "MultiBlocSignalProvider": {
+        "prefix": "bsmultiprovider",
+        "description": "MultiBlocSignalProvider — multiple providers without nesting",
+        "body": [
+            "MultiBlocSignalProvider(",
+            "  providers: [",
+            "    BlocSignalProvider<${1:B}>(create: (context) => ${2:B}()),",
+            "  ],",
+            "  child: const SizedBox.shrink(),",
+            ")"
+        ]
+    },
+    "context.read": {
+        "prefix": "bsread",
+        "description": "context.read<B>() — access bloc to dispatch events",
+        "body": "context.read<${1:B}>()"
+    },
+    "context.watch": {
+        "prefix": "bswatch",
+        "description": "context.watch<B>() — reactive subscription",
+        "body": "context.watch<${1:B}>()"
+    },
+    "context.select": {
+        "prefix": "bsselect",
+        "description": "context.select<B, R>() — selection with two type params",
+        "body": "context.select<${1:B}, ${2:R}>((bloc) => ${3:bloc.stateValue})"
+    }
+}

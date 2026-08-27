@@ -1,0 +1,11 @@
+import 'package:bloc_signals/bloc_signals.dart';
+import '__SNAKE___event.dart';
+import '__SNAKE___state.dart';
+
+class __NAME__Bloc extends BlocSignal<__NAME__Event, __NAME__State> {
+  __NAME__Bloc() : super(initialState: __NAME__Initial()) {
+    // on<__NAME__Event>((event, emit) {
+    //   // TODO: handle event
+    // });
+  }
+}
