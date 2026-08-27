@@ -2,7 +2,7 @@
   "name": "bloc-signals-generator",
   "displayName": "Bloc Signals Generator",
   "description": "A VS Code extension that generates Bloc (Event/State/Bloc) files for Flutter applications using the Bloc Signals pattern.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "w1dev",
   "license": "MIT",
   "engines": {
